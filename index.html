@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoGebra 3D Kalkulator — Eksplorasi Volume &amp; Luas Permukaan Prisma (No. 9)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Gaya kustom slider agar konsisten di semua browser */
+    input[type="range"].gg-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].gg-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #4f46e5);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].gg-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].gg-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #4f46e5);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    #scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+      #scene-wrapper {
+        height: 490px;
+      }
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Header Atas Bergaya GeoGebra 3D Kalkulator -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1500px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo ikon GeoGebra 3D -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="6" cy="7" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="18" cy="6" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="18" r="2.2" fill="currentColor" stroke="none" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 7l12-1M6 7l6 11M18 6l-6 12" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            GeoGebra 3D Kalkulator
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Eksplorasi Volume &amp; Luas Permukaan Prisma Segitiga (No. 9)
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Cepat di Kanan Atas -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-kamera-awal"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Kamera Awal
+        </button>
+
+        <button
+          id="btn-set-2x-tinggi"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Set 2× Tinggi
+        </button>
+
+        <button
+          id="btn-animasi-1x-2x"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+        >
+          <svg id="icon-animasi" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span id="label-animasi">Animasi 1× ↔ 2×</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama Dua Kolom di Desktop -->
+  <main class="max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-4 flex-1">
+    <div class="flex flex-col lg:flex-row gap-4 items-start">
+      <!-- PANEL KONTROL KIRI (~370px di desktop) -->
+      <aside class="w-full lg:w-[370px] lg:shrink-0 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
+        <!-- a) Kotak Soal Nomor 9 di Paling Atas Panel Kiri -->
+        <section class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+              SOAL PENALARAN • NO. 9
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
+              Volume vs Luas Permukaan
+            </span>
+          </div>
+
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900">
+            9. Penalaran: Eksplorasi Volume &amp; Luas Permukaan Prisma
+          </h2>
+
+          <p class="text-xs text-slate-700 leading-relaxed">
+            <span class="font-semibold text-slate-900">Petunjuk eksplorasi:</span>
+            Gunakan slider pada GeoGebra untuk mengubah tinggi prisma menjadi 2 kali ukuran semula. Amati perubahan volume dan luas permukaannya secara bersamaan.
+          </p>
+
+          <p class="text-xs font-semibold text-slate-900 bg-amber-50 border border-amber-200/90 rounded-lg p-2.5 leading-relaxed">
+            <span class="font-bold text-amber-900">Pertanyaan:</span>
+            Mengapa ketika tinggi prisma diperbesar menjadi 2 kali, volume prisma menjadi 2 kali, tetapi luas permukaannya tidak selalu menjadi 2 kali?
+          </p>
+        </section>
+
+        <!-- b) Slider Mulai dari Angka Minimal (1) -->
+        <!-- Slider Sisi Tegak 1 (a) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-a" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              Sisi Tegak 1 ( <span class="italic font-serif">a</span> )
+            </label>
+            <span id="badge-a" class="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold tabular-nums">
+              6,0 m
+            </span>
+          </div>
+          <input
+            id="slider-a"
+            type="range"
+            min="1"
+            max="15"
+            step="0.5"
+            value="6"
+            style="--thumb-color: #f43f5e;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 m (Min)</span>
+            <button
+              id="preset-a-6"
+              type="button"
+              class="text-rose-600 hover:text-rose-800 font-semibold underline decoration-rose-300 underline-offset-2 cursor-pointer"
+            >
+              Klik/Geser ke 6 m
+            </button>
+            <span>15 m</span>
+          </div>
+        </div>
+
+        <!-- Slider Sisi Tegak 2 (b) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-b" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              Sisi Tegak 2 ( <span class="italic font-serif">b</span> )
+            </label>
+            <span id="badge-b" class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold tabular-nums">
+              8,0 m
+            </span>
+          </div>
+          <input
+            id="slider-b"
+            type="range"
+            min="1"
+            max="15"
+            step="0.5"
+            value="8"
+            style="--thumb-color: #10b981;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 m (Min)</span>
+            <button
+              id="preset-b-8"
+              type="button"
+              class="text-emerald-600 hover:text-emerald-800 font-semibold underline decoration-emerald-300 underline-offset-2 cursor-pointer"
+            >
+              Klik/Geser ke 8 m
+            </button>
+            <span>15 m</span>
+          </div>
+        </div>
+
+        <!-- Slider Tinggi Prisma Awal (t0) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-t0" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              Tinggi Prisma Awal ( <span class="italic font-serif">t₀</span> )
+            </label>
+            <span id="badge-t0" class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold tabular-nums">
+              5,0 m
+            </span>
+          </div>
+          <input
+            id="slider-t0"
+            type="range"
+            min="1"
+            max="20"
+            step="0.5"
+            value="5"
+            style="--thumb-color: #f59e0b;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 m (Min)</span>
+            <button
+              id="preset-t0-5"
+              type="button"
+              class="text-amber-700 hover:text-amber-900 font-semibold underline decoration-amber-300 underline-offset-2 cursor-pointer"
+            >
+              Klik/Geser ke 5 m
+            </button>
+            <span>20 m</span>
+          </div>
+        </div>
+
+        <!-- Slider Pengali Tinggi Prisma (k) -->
+        <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/45 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-k" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>
+              Pengali Tinggi Prisma ( <span class="italic font-serif">k</span> )
+            </label>
+            <span id="badge-k" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold tabular-nums">
+              2,0×
+            </span>
+          </div>
+          <input
+            id="slider-k"
+            type="range"
+            min="1"
+            max="4"
+            step="0.5"
+            value="2"
+            style="--thumb-color: #4f46e5;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-600">
+            <button
+              id="preset-k-1"
+              type="button"
+              class="text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+            >
+              1× (Min / Semula)
+            </button>
+            <button
+              id="preset-k-2"
+              type="button"
+              class="text-indigo-700 hover:text-indigo-900 font-bold underline decoration-indigo-300 underline-offset-2 cursor-pointer"
+            >
+              Klik/Geser ke 2× (Dua Kali)
+            </button>
+            <button
+              id="preset-k-4"
+              type="button"
+              class="text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+            >
+              4×
+            </button>
+          </div>
+        </div>
+
+        <!-- c) Opsi Centang Tampilan Grafik 3D (5 Checkbox) -->
+        <div class="pt-2 border-t border-slate-200 space-y-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            OPSI TAMPILAN GRAFIK 3D
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+              <input
+                id="opt-grid"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Sumbu &amp; Grid</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+              <input
+                id="opt-labels"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Label Ukuran</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+              <input
+                id="opt-right-angle"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Sudut Siku-siku</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+              <input
+                id="opt-initial-prism"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Prisma Awal (t₀)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs font-semibold text-slate-700 select-none">
+              <input
+                id="opt-base-caps"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Jaring / Sisi Alas &amp; Tutup</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- AREA KANAN: KANVAS 3D + METRIK PERBANDINGAN + LANGKAH-LANGKAH SOAL NO. 9 -->
+      <div class="flex-1 min-w-0 space-y-4">
+        <!-- a) Kanvas Grafik 3D Interaktif -->
+        <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+          <div id="scene-wrapper">
+            <!-- Floating Header Kiri Atas Kanvas -->
+            <div class="absolute top-3 left-3 z-10 pointer-events-none bg-white/92 backdrop-blur-xs border border-slate-200/90 rounded-lg px-3 py-2 shadow-2xs max-w-[270px] sm:max-w-none">
+              <div class="text-xs sm:text-sm font-bold text-slate-800">Tampilan Grafik 3D</div>
+              <div class="text-[11px] text-slate-500">Seret untuk memutar • Gulir untuk zoom</div>
+              <div id="canvas-live-metrics" class="mt-1 text-[11px] font-semibold text-indigo-800 tabular-nums leading-snug">
+                a = 6 m, b = 8 m, c = 10 m • t₀ = 5 m, t = 10 m • V = 240 m³, LP = 336 m²
+              </div>
+            </div>
+
+            <!-- Tombol Preset Sudut Pandang Kanan Atas Kanvas -->
+            <div class="absolute top-3 right-3 z-10 flex items-center bg-white/95 backdrop-blur-xs border border-slate-200 rounded-lg p-1 shadow-2xs gap-1">
+              <button
+                id="view-front"
+                type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Depan (Alas)
+              </button>
+              <button
+                id="view-side"
+                type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Samping
+              </button>
+              <button
+                id="view-top"
+                type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Atas
+              </button>
+            </div>
+
+            <canvas id="scene-canvas"></canvas>
+          </div>
+
+          <!-- Ringkasan Parameter Geometri Alas & Tinggi di Bawah Kanvas -->
+          <div class="bg-slate-50/90 border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 tabular-nums">
+            <div id="geo-summary-left" class="font-medium">
+              Sisi miring <span class="italic font-serif">c</span> = √(6² + 8²) = <span class="font-bold text-slate-900">10 m</span> •
+              Luas alas <span class="italic font-serif">L<sub>alas</sub></span> = ½ × 6 × 8 = <span class="font-bold text-rose-700">24 m²</span> •
+              Keliling alas <span class="italic font-serif">K<sub>alas</sub></span> = 6 + 8 + 10 = <span class="font-bold text-slate-900">24 m</span>
+            </div>
+            <div id="geo-summary-right" class="font-semibold text-indigo-800">
+              Tinggi: t₀ = 5 m → t = 10 m (k = 2×)
+            </div>
+          </div>
+        </section>
+
+        <!-- b) Kartu Metrik Perbandingan Real-Time (Kondisi 1× vs k×) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Kartu Perbandingan Volume -->
+          <div class="bg-white border border-indigo-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                PERBANDINGAN VOLUME (1× vs k×)
+              </span>
+              <span id="badge-rasio-v" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold tabular-nums">
+                V₂ / V₁ = 2×
+              </span>
+            </div>
+
+            <div id="metric-v-values" class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums">
+              V₁ = 240 m³ → V₂ = 480 m³
+            </div>
+
+            <div id="metric-v-formula" class="text-xs sm:text-sm text-slate-600 tabular-nums">
+              V₁ = 24 × 5 = 240 m³ • V₂ = 24 × (2 × 5) = 2 × 240 = 480 m³
+            </div>
+
+            <p id="metric-v-note" class="text-xs text-indigo-950 bg-indigo-50/80 border border-indigo-100 rounded-lg px-3 py-2 leading-relaxed">
+              Karena luas alas tetap (24 m²) dan tidak ada suku penambah tetap, volume berubah murni proporsional (2×) mengikuti pengali tinggi k = 2×.
+            </p>
+          </div>
+
+          <!-- Kartu Perbandingan Luas Permukaan -->
+          <div class="bg-white border border-amber-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                PERBANDINGAN LUAS PERMUKAAN (1× vs k×)
+              </span>
+              <span id="badge-rasio-lp" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold tabular-nums">
+                LP₂ / LP₁ = 1,8× (≠ 2×)
+              </span>
+            </div>
+
+            <div id="metric-lp-values" class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums">
+              LP₁ = 240 m² → LP₂ = 432 m² (bukan 480 m²)
+            </div>
+
+            <div id="metric-lp-formula" class="text-xs sm:text-sm text-slate-600 tabular-nums">
+              LP₁ = 2(24) + 24(5) = 48 + 120 = 168? → 2(24) + 24(5) = 168 m²
+            </div>
+
+            <p id="metric-lp-note" class="text-xs text-amber-950 bg-amber-50/80 border border-amber-200/80 rounded-lg px-3 py-2 leading-relaxed">
+              Dua sisi alas &amp; tutup (2 × L_alas) tetap sama walau tinggi digandakan, sehingga LP₂ tidak selalu sama dengan k × LP₁.
+            </p>
+          </div>
+        </section>
+
+        <!-- c) Langkah-Langkah Penyelesaian & Pembahasan Soal No. 9 -->
+        <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm">
+                Σ
+              </span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                Langkah-Langkah Penyelesaian &amp; Pembahasan Soal No. 9
+              </h2>
+            </div>
+            <span class="text-xs font-semibold text-slate-500 tabular-nums">
+              Sinkron otomatis dengan nilai slider saat ini
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Langkah 1 -->
+            <article class="rounded-xl border border-indigo-200 bg-indigo-50/35 p-4 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                LANGKAH 1: IDENTIFIKASI RUMUS VOLUME PRISMA
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Rumus volume prisma adalah <span class="font-bold text-slate-900">V = L<sub>alas</sub> × t</span>. Apabila luas alas (<span class="italic">L<sub>alas</sub></span>) tetap dan tinggi menjadi <span class="font-bold text-slate-900">2t</span>, maka:
+              </p>
+              <div class="bg-white border border-indigo-200/90 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-900 overflow-x-auto">
+                V<sub>baru</sub> = L<sub>alas</sub> × (2t) = 2 × (L<sub>alas</sub> × t) = 2V
+              </div>
+              <p id="step1-live" class="text-xs text-indigo-950 font-semibold tabular-nums leading-relaxed">
+                Hubungannya bersifat proporsional murni (linear tanpa konstanta tambah): pada alas L_alas = 24 m², saat t naik dari 5 m menjadi 10 m (2×), volume naik dari 120 m³ menjadi 240 m³ (2×).
+              </p>
+            </article>
+
+            <!-- Langkah 2 -->
+            <article class="rounded-xl border border-emerald-200 bg-emerald-50/35 p-4 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                LANGKAH 2: IDENTIFIKASI RUMUS LUAS PERMUKAAN PRISMA
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Rumus luas permukaan prisma adalah <span class="font-bold text-slate-900">LP = (2 × L<sub>alas</sub>) + (K<sub>alas</sub> × t)</span>. Bagian ini terdiri atas dua komponen:
+              </p>
+              <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4 leading-relaxed">
+                <li><span class="font-bold text-slate-900">2 luas alas (2 × L<sub>alas</sub>):</span> <span id="step2-alas-live" class="tabular-nums font-semibold text-emerald-900">tetap (2 × 24 = 48 m²)</span> dan tidak ikut membesar walau tinggi digandakan.</li>
+                <li><span class="font-bold text-slate-900">Luas selimut/sisi tegak (K<sub>alas</sub> × t):</span> <span id="step2-selimut-live" class="tabular-nums font-semibold text-emerald-900">membesar 2 kali (dari 120 m² menjadi 240 m²)</span> saat <span class="italic">t</span> menjadi <span class="italic">2t</span>.</li>
+              </ul>
+            </article>
+
+            <!-- Langkah 3 -->
+            <article class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                LANGKAH 3: BANDINGKAN PERUBAHAN SAAT TINGGI MENJADI 2 KALI
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Ketika tinggi prisma diperbesar menjadi <span class="font-bold text-slate-900">2t</span>:
+              </p>
+              <div class="bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-900 overflow-x-auto">
+                LP<sub>baru</sub> = 2L<sub>alas</sub> + K<sub>alas</sub>(2t) = 2L<sub>alas</sub> + 2(K<sub>alas</sub> · t)
+              </div>
+              <p id="step3-live" class="text-xs text-amber-950 font-semibold tabular-nums leading-relaxed">
+                Karena suku 2L_alas tidak ikut dikalikan 2, nilai LP_baru (288 m²) lebih kecil dari 2 × LP_awal (2 × 168 = 336 m²). Rasio LP_baru / LP_awal = 1,71× (≠ 2×).
+              </p>
+            </article>
+
+            <!-- Langkah 4 -->
+            <article class="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">
+                LANGKAH 4: KESIMPULAN PENALARAN SOAL NO. 9
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">
+                Volume selalu berbanding lurus penuh dengan tinggi (V = L<sub>alas</sub> × t), sehingga menjadi 2 kali saat tinggi menjadi 2 kali.
+              </p>
+              <p id="step4-live" class="text-xs text-sky-950 leading-relaxed tabular-nums">
+                Sebaliknya, luas permukaan memiliki bagian tetap berupa <strong>dua luas alas (2 × L<sub>alas</sub>)</strong> yang tidak bergantung pada tinggi prisma, sedangkan hanya luas selimut (K<sub>alas</sub> × t) yang berlipat ganda. Akibatnya, perbandingan luas permukaan tidak selalu sama dengan 2 kali (saat ini LP₂/LP₁ = 1,71×).
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Memformat angka dengan tanda koma desimal sesuai standar Indonesia.
+     * @param {number} val
+     * @param {number} decimals
+     * @returns {string}
+     */
+    function fmtID(val, decimals = 1) {
+      return Number(val).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Memformat angka secara ringkas (bilangan bulat tanpa koma, atau maksimal 2 desimal).
+     * @param {number} val
+     * @returns {string}
+     */
+    function fmtSmart(val) {
+      const rounded = Math.round(val * 100) / 100;
+      if (Math.abs(rounded - Math.round(rounded)) < 1e-9) {
+        return Math.round(rounded).toLocaleString('id-ID');
+      }
+      const oneDec = Math.round(rounded * 10) / 10;
+      if (Math.abs(rounded - oneDec) < 1e-9) {
+        return fmtID(oneDec, 1);
+      }
+      return fmtID(rounded, 2);
+    }
+
+    // Referensi elemen slider & badge
+    const sliderA = document.getElementById('slider-a');
+    const sliderB = document.getElementById('slider-b');
+    const sliderT0 = document.getElementById('slider-t0');
+    const sliderK = document.getElementById('slider-k');
+
+    const badgeA = document.getElementById('badge-a');
+    const badgeB = document.getElementById('badge-b');
+    const badgeT0 = document.getElementById('badge-t0');
+    const badgeK = document.getElementById('badge-k');
+
+    // Referensi checkbox opsi tampilan 3D
+    const optGrid = document.getElementById('opt-grid');
+    const optLabels = document.getElementById('opt-labels');
+    const optRightAngle = document.getElementById('opt-right-angle');
+    const optInitialPrism = document.getElementById('opt-initial-prism');
+    const optBaseCaps = document.getElementById('opt-base-caps');
+
+    // Referensi teks ringkasan & langkah pembahasan
+    const canvasLiveMetrics = document.getElementById('canvas-live-metrics');
+    const geoSummaryLeft = document.getElementById('geo-summary-left');
+    const geoSummaryRight = document.getElementById('geo-summary-right');
+
+    const badgeRasioV = document.getElementById('badge-rasio-v');
+    const metricVValues = document.getElementById('metric-v-values');
+    const metricVFormula = document.getElementById('metric-v-formula');
+    const metricVNote = document.getElementById('metric-v-note');
+
+    const badgeRasioLP = document.getElementById('badge-rasio-lp');
+    const metricLPValues = document.getElementById('metric-lp-values');
+    const metricLPFormula = document.getElementById('metric-lp-formula');
+    const metricLPNote = document.getElementById('metric-lp-note');
+
+    const step1Live = document.getElementById('step1-live');
+    const step2AlasLive = document.getElementById('step2-alas-live');
+    const step2SelimutLive = document.getElementById('step2-selimut-live');
+    const step3Live = document.getElementById('step3-live');
+    const step4Live = document.getElementById('step4-live');
+
+    // Tombol aksi cepat & sudut pandang
+    const btnKameraAwal = document.getElementById('btn-kamera-awal');
+    const btnSet2xTinggi = document.getElementById('btn-set-2x-tinggi');
+    const btnAnimasi1x2x = document.getElementById('btn-animasi-1x-2x');
+    const labelAnimasi = document.getElementById('label-animasi');
+    const iconAnimasi = document.getElementById('icon-animasi');
+
+    const viewFrontBtn = document.getElementById('view-front');
+    const viewSideBtn = document.getElementById('view-side');
+    const viewTopBtn = document.getElementById('view-top');
+
+    // Kamera orbital 3D
+    const DEFAULT_CAM = {
+      yaw: 0.65,
+      pitch: 0.42,
+      zoom: 1.0
+    };
+
+    let camYaw = DEFAULT_CAM.yaw;
+    let camPitch = DEFAULT_CAM.pitch;
+    let camZoom = DEFAULT_CAM.zoom;
+
+    // Status animasi 1x <-> 2x
+    let isAnimating = false;
+    let animFrameId = null;
+
+    // Kanvas 3D & interaksi pointer
+    const wrapper = document.getElementById('scene-wrapper');
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let lastPinchDist = null;
+
+    /**
+     * Menghitung seluruh besaran geometri, volume, dan luas permukaan
+     * untuk kondisi awal (1× tinggi awal t0) maupun kondisi saat ini (t = k × t0).
+     */
+    function computeMetrics() {
+      const a = parseFloat(sliderA.value);
+      const b = parseFloat(sliderB.value);
+      const t0 = parseFloat(sliderT0.value);
+      const k = parseFloat(sliderK.value);
+
+      const c = Math.sqrt(a * a + b * b);
+      const luasAlas = 0.5 * a * b;
+      const kelilingAlas = a + b + c;
+      const tBaru = k * t0;
+
+      const duaAlas = 2 * luasAlas;
+      const selimut1 = kelilingAlas * t0;
+      const selimut2 = kelilingAlas * tBaru;
+
+      const v1 = luasAlas * t0;
+      const v2 = luasAlas * tBaru;
+
+      const lp1 = duaAlas + selimut1;
+      const lp2 = duaAlas + selimut2;
+      const lpJikaDikaliK = k * lp1;
+
+      const rasioV = v1 > 0 ? v2 / v1 : 1;
+      const rasioLP = lp1 > 0 ? lp2 / lp1 : 1;
+
+      return {
+        a,
+        b,
+        c,
+        t0,
+        k,
+        tBaru,
+        luasAlas,
+        kelilingAlas,
+        duaAlas,
+        selimut1,
+        selimut2,
+        v1,
+        v2,
+        lp1,
+        lp2,
+        lpJikaDikaliK,
+        rasioV,
+        rasioLP
+      };
+    }
+
+    /**
+     * Memperbarui seluruh badge, metrik perbandingan, langkah-langkah No. 9, dan kanvas 3D.
+     */
+    function updateAll() {
+      const m = computeMetrics();
+
+      badgeA.textContent = `${fmtID(m.a, 1)} m`;
+      badgeB.textContent = `${fmtID(m.b, 1)} m`;
+      badgeT0.textContent = `${fmtID(m.t0, 1)} m`;
+      badgeK.textContent = `${fmtID(m.k, 1)}×`;
+
+      canvasLiveMetrics.textContent =
+        `a = ${fmtSmart(m.a)} m, b = ${fmtSmart(m.b)} m, c = ${fmtSmart(m.c)} m • ` +
+        `t₀ = ${fmtSmart(m.t0)} m, t = ${fmtSmart(m.tBaru)} m • ` +
+        `V = ${fmtSmart(m.v2)} m³, LP = ${fmtSmart(m.lp2)} m²`;
+
+      geoSummaryLeft.innerHTML =
+        `Sisi miring <span class="italic font-serif">c</span> = √(${fmtSmart(m.a)}² + ${fmtSmart(m.b)}²) = ` +
+        `<span class="font-bold text-slate-900">${fmtSmart(m.c)} m</span> • ` +
+        `Luas alas <span class="italic font-serif">L<sub>alas</sub></span> = ½ × ${fmtSmart(m.a)} × ${fmtSmart(m.b)} = ` +
+        `<span class="font-bold text-rose-700">${fmtSmart(m.luasAlas)} m²</span> • ` +
+        `Keliling alas <span class="italic font-serif">K<sub>alas</sub></span> = ${fmtSmart(m.a)} + ${fmtSmart(m.b)} + ${fmtSmart(m.c)} = ` +
+        `<span class="font-bold text-slate-900">${fmtSmart(m.kelilingAlas)} m</span>`;
+
+      geoSummaryRight.textContent =
+        `Tinggi: t₀ = ${fmtSmart(m.t0)} m → t = ${fmtSmart(m.tBaru)} m (k = ${fmtSmart(m.k)}×)`;
+
+      // Perbandingan Volume
+      badgeRasioV.textContent = `V₂ / V₁ = ${fmtSmart(m.rasioV)}×`;
+      metricVValues.textContent =
+        `V₁ = ${fmtSmart(m.v1)} m³ → V₂ = ${fmtSmart(m.v2)} m³`;
+      metricVFormula.textContent =
+        `V₁ = ${fmtSmart(m.luasAlas)} × ${fmtSmart(m.t0)} = ${fmtSmart(m.v1)} m³ • ` +
+        `V₂ = ${fmtSmart(m.luasAlas)} × (${fmtSmart(m.k)} × ${fmtSmart(m.t0)}) = ${fmtSmart(m.k)} × ${fmtSmart(m.v1)} = ${fmtSmart(m.v2)} m³`;
+      metricVNote.textContent =
+        `Karena luas alas tetap (${fmtSmart(m.luasAlas)} m²) dan rumus volume V = L_alas × t tidak memiliki suku penambah tetap, volume berubah murni ${fmtSmart(m.k)}× mengikuti tinggi.`;
+
+      // Perbandingan Luas Permukaan
+      const isEqualToK = Math.abs(m.rasioLP - m.k) < 1e-6;
+      badgeRasioLP.textContent = isEqualToK
+        ? `LP₂ / LP₁ = ${fmtSmart(m.rasioLP)}×`
+        : `LP₂ / LP₁ = ${fmtSmart(m.rasioLP)}× (≠ ${fmtSmart(m.k)}×)`;
+
+      metricLPValues.textContent = isEqualToK
+        ? `LP₁ = ${fmtSmart(m.lp1)} m² → LP₂ = ${fmtSmart(m.lp2)} m²`
+        : `LP₁ = ${fmtSmart(m.lp1)} m² → LP₂ = ${fmtSmart(m.lp2)} m² (bukan ${fmtSmart(m.lpJikaDikaliK)} m²)`;
+
+      metricLPFormula.textContent =
+        `LP₁ = 2(${fmtSmart(m.luasAlas)}) + ${fmtSmart(m.kelilingAlas)}(${fmtSmart(m.t0)}) = ${fmtSmart(m.duaAlas)} + ${fmtSmart(m.selimut1)} = ${fmtSmart(m.lp1)} m² • ` +
+        `LP₂ = ${fmtSmart(m.duaAlas)} + ${fmtSmart(m.selimut2)} = ${fmtSmart(m.lp2)} m²`;
+
+      metricLPNote.textContent =
+        `Suku 2 × L_alas = ${fmtSmart(m.duaAlas)} m² tetap sama walau tinggi berubah ${fmtSmart(m.k)}×, sehingga LP₂ = ${fmtSmart(m.lp2)} m² tidak sama dengan ${fmtSmart(m.k)} × LP₁ = ${fmtSmart(m.lpJikaDikaliK)} m².`;
+
+      // Sinkronisasi teks Langkah 1 - Langkah 4
+      const tDouble = 2 * m.t0;
+      const vDouble = m.luasAlas * tDouble;
+      const lpDouble = m.duaAlas + m.kelilingAlas * tDouble;
+      const lpDoubleRef = 2 * m.lp1;
+      const rasioDoubleLP = m.lp1 > 0 ? lpDouble / m.lp1 : 1;
+
+      step1Live.textContent =
+        `Pada alas L_alas = ${fmtSmart(m.luasAlas)} m², saat tinggi naik dari t₀ = ${fmtSmart(m.t0)} m menjadi 2t₀ = ${fmtSmart(tDouble)} m (2×), ` +
+        `volume naik dari ${fmtSmart(m.v1)} m³ menjadi ${fmtSmart(vDouble)} m³ (2×). Saat ini (k = ${fmtSmart(m.k)}×): V = ${fmtSmart(m.v2)} m³.`;
+
+      step2AlasLive.textContent =
+        `tetap (2 × ${fmtSmart(m.luasAlas)} = ${fmtSmart(m.duaAlas)} m²)`;
+      step2SelimutLive.textContent =
+        `membesar 2 kali saat t = 2t₀ (dari ${fmtSmart(m.selimut1)} m² menjadi ${fmtSmart(m.kelilingAlas * tDouble)} m²; saat ini k = ${fmtSmart(m.k)}× → ${fmtSmart(m.selimut2)} m²)`;
+
+      step3Live.textContent =
+        `Jika t = 2t₀ (${fmtSmart(tDouble)} m), LP_baru = ${fmtSmart(m.duaAlas)} + ${fmtSmart(m.kelilingAlas * tDouble)} = ${fmtSmart(lpDouble)} m², ` +
+        `sedangkan 2 × LP_awal = 2 × ${fmtSmart(m.lp1)} = ${fmtSmart(lpDoubleRef)} m² (rasio ${fmtSmart(rasioDoubleLP)}×). ` +
+        `Pada slider saat ini (k = ${fmtSmart(m.k)}×): LP_baru = ${fmtSmart(m.lp2)} m² vs ${fmtSmart(m.k)} × LP₁ = ${fmtSmart(m.lpJikaDikaliK)} m².`;
+
+      step4Live.innerHTML =
+        `Sebaliknya, luas permukaan memiliki bagian tetap berupa <strong>dua luas alas (2 × L<sub>alas</sub> = ${fmtSmart(m.duaAlas)} m²)</strong> yang tidak bergantung pada tinggi prisma, sedangkan hanya luas selimut (K<sub>alas</sub> × t) yang berubah mengikuti tinggi. ` +
+        `Oleh karena itu, luas permukaan tidak selalu menjadi 2 kali lipat (pada k = ${fmtSmart(m.k)}× saat ini, LP₂/LP₁ = ${fmtSmart(m.rasioLP)}×).`;
+
+      draw3DScene();
+    }
+
+    /**
+     * Menyesuaikan ukuran piksel kanvas terhadap kontainer dan devicePixelRatio.
+     */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (width <= 0 || height <= 0) return;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw3DScene();
+    }
+
+    /**
+     * Proyeksi titik 3D (x, y, z) ke layar 2D (x, y).
+     */
+    function projectPoint(x, y, z, centerX, centerY, scale) {
+      const cosY = Math.cos(camYaw);
+      const sinY = Math.sin(camYaw);
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+
+      const cosP = Math.cos(camPitch);
+      const sinP = Math.sin(camPitch);
+      const ry = y * cosP - rz * sinP;
+      const depth = y * sinP + rz * cosP;
+
+      const perspective = 1 / (1 - depth * 0.02);
+      const sx = centerX + rx * scale * camZoom * perspective;
+      const sy = centerY - ry * scale * camZoom * perspective;
+
+      return { x: sx, y: sy, depth };
+    }
+
+    /**
+     * Menggambar badge label ukuran di atas kanvas 2D.
+     */
+    function drawLabelPill(text, x, y, bgColor, textColor, borderColor = 'rgba(15,23,42,0.15)') {
+      ctx.save();
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      const padX = 7;
+      const height = 21;
+      const textWidth = ctx.measureText(text).width;
+      const boxW = textWidth + padX * 2;
+      const boxX = x - boxW / 2;
+      const boxY = y - height / 2;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    /**
+     * Menggambar scene 3D: sumbu & grid, kerangka prisma awal (t0),
+     * prisma segitiga siku-siku aktif (tinggi t = k * t0), sudut siku-siku, dan label ukuran.
+     */
+    function draw3DScene() {
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (!width || !height) return;
+
+      const m = computeMetrics();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      const centerX = width * 0.53;
+      const centerY = height * 0.58;
+
+      const visT = Math.max(1.2, Math.min(11.5, m.tBaru * 0.65));
+      const visT0 = Math.max(1.2, Math.min(11.5, m.t0 * 0.65));
+
+      const maxSpan = Math.max(m.a, m.b, visT, visT0, 8.0);
+      const baseScale = (Math.min(width, height) * 0.41) / maxSpan;
+
+      const ox = -m.a / 2;
+      const oy = 0;
+      const zFront = visT * 0.45;
+      const zBack = zFront - visT;
+
+      // 1. Sumbu & Grid
+      if (optGrid.checked) {
+        const gridExtent = 13;
+        ctx.lineWidth = 1;
+        for (let i = -gridExtent; i <= gridExtent; i += 1) {
+          const p1 = projectPoint(i, 0, -gridExtent, centerX, centerY, baseScale);
+          const p2 = projectPoint(i, 0, gridExtent, centerX, centerY, baseScale);
+          ctx.strokeStyle = i === 0 ? 'rgba(148,163,184,0.65)' : 'rgba(203,213,225,0.48)';
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          const q1 = projectPoint(-gridExtent, 0, i, centerX, centerY, baseScale);
+          const q2 = projectPoint(gridExtent, 0, i, centerX, centerY, baseScale);
+          ctx.strokeStyle = i === 0 ? 'rgba(148,163,184,0.65)' : 'rgba(203,213,225,0.48)';
+          ctx.beginPath();
+          ctx.moveTo(q1.x, q1.y);
+          ctx.lineTo(q2.x, q2.y);
+          ctx.stroke();
+        }
+
+        const axisLen = 13.5;
+        const axes = [
+          { from: [-axisLen, 0, 0], to: [axisLen, 0, 0], color: '#dc2626' },
+          { from: [0, -1.8, 0], to: [0, axisLen * 0.85, 0], color: '#16a34a' },
+          { from: [0, 0, -axisLen], to: [0, 0, axisLen], color: '#2563eb' }
+        ];
+
+        axes.forEach((ax) => {
+          const start = projectPoint(ax.from[0], ax.from[1], ax.from[2], centerX, centerY, baseScale);
+          const end = projectPoint(ax.to[0], ax.to[1], ax.to[2], centerX, centerY, baseScale);
+          ctx.save();
+          ctx.strokeStyle = ax.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(start.x, start.y);
+          ctx.lineTo(end.x, end.y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Titik sudut prisma aktif
+      const v = {
+        fCorner: [ox, oy, zFront],
+        fRight: [ox + m.a, oy, zFront],
+        fTop: [ox, oy + m.b, zFront],
+        bCorner: [ox, oy, zBack],
+        bRight: [ox + m.a, oy, zBack],
+        bTop: [ox, oy + m.b, zBack]
+      };
+
+      const p = {};
+      Object.keys(v).forEach((k) => {
+        p[k] = projectPoint(v[k][0], v[k][1], v[k][2], centerX, centerY, baseScale);
+      });
+
+      // 2. Kerangka / Bayangan Prisma Awal (t0) saat opsi centang aktif
+      if (optInitialPrism.checked) {
+        const zBack0 = zFront - visT0;
+        const i0 = {
+          bCorner: projectPoint(ox, oy, zBack0, centerX, centerY, baseScale),
+          bRight: projectPoint(ox + m.a, oy, zBack0, centerX, centerY, baseScale),
+          bTop: projectPoint(ox, oy + m.b, zBack0, centerX, centerY, baseScale)
+        };
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.11)';
+        ctx.beginPath();
+        ctx.moveTo(i0.bCorner.x, i0.bCorner.y);
+        ctx.lineTo(i0.bRight.x, i0.bRight.y);
+        ctx.lineTo(i0.bTop.x, i0.bTop.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(i0.bCorner.x, i0.bCorner.y);
+        ctx.lineTo(i0.bRight.x, i0.bRight.y);
+        ctx.lineTo(i0.bTop.x, i0.bTop.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(p.fRight.x, p.fRight.y);
+        ctx.lineTo(i0.bRight.x, i0.bRight.y);
+        ctx.moveTo(p.fTop.x, p.fTop.y);
+        ctx.lineTo(i0.bTop.x, i0.bTop.y);
+        ctx.moveTo(p.fCorner.x, p.fCorner.y);
+        ctx.lineTo(i0.bCorner.x, i0.bCorner.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (optLabels.checked) {
+          drawLabelPill(
+            `t₀ = ${fmtSmart(m.t0)} m`,
+            i0.bRight.x + 18,
+            i0.bRight.y + 18,
+            '#fffbeb',
+            '#b45309',
+            '#fcd34d'
+          );
+        }
+      }
+
+      // 3. Bidang Alas Depan & Tutup Belakang (saat opsi Jaring / Sisi Alas & Tutup aktif)
+      if (optBaseCaps.checked) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(p.fCorner.x, p.fCorner.y);
+        ctx.lineTo(p.fRight.x, p.fRight.y);
+        ctx.lineTo(p.fTop.x, p.fTop.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(p.bCorner.x, p.bCorner.y);
+        ctx.lineTo(p.bRight.x, p.bRight.y);
+        ctx.lineTo(p.bTop.x, p.bTop.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Bidang Selimut Prisma Aktif
+      ctx.save();
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(p.fRight.x, p.fRight.y);
+      ctx.lineTo(p.fTop.x, p.fTop.y);
+      ctx.lineTo(p.bTop.x, p.bTop.y);
+      ctx.lineTo(p.bRight.x, p.bRight.y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(p.fCorner.x, p.fCorner.y);
+      ctx.lineTo(p.fRight.x, p.fRight.y);
+      ctx.lineTo(p.bRight.x, p.bRight.y);
+      ctx.lineTo(p.bCorner.x, p.bCorner.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 5. Rusuk Prisma
+      function drawSegment(pt1, pt2, color, widthPx = 2, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = widthPx;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pt1.x, pt1.y);
+        ctx.lineTo(pt2.x, pt2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawSegment(p.bCorner, p.bRight, 'rgba(71,85,105,0.55)', 1.5, true);
+      drawSegment(p.bCorner, p.bTop, 'rgba(71,85,105,0.55)', 1.5, true);
+      drawSegment(p.bRight, p.bTop, 'rgba(71,85,105,0.55)', 1.5, true);
+      drawSegment(p.fCorner, p.bCorner, 'rgba(71,85,105,0.65)', 1.6, true);
+
+      drawSegment(p.fCorner, p.fRight, '#e11d48', 3, false);
+      drawSegment(p.fCorner, p.fTop, '#059669', 3, false);
+      drawSegment(p.fRight, p.fTop, '#ea580c', 2.8, false);
+
+      drawSegment(p.fRight, p.bRight, '#4f46e5', 3.2, false);
+      drawSegment(p.fTop, p.bTop, '#4f46e5', 2.2, false);
+
+      // 6. Indikator Sudut Siku-siku (90°)
+      if (optRightAngle.checked) {
+        const sLen = Math.min(m.a, m.b) * 0.15;
+        const r1 = projectPoint(ox + sLen, oy, zFront, centerX, centerY, baseScale);
+        const r2 = projectPoint(ox + sLen, oy + sLen, zFront, centerX, centerY, baseScale);
+        const r3 = projectPoint(ox, oy + sLen, zFront, centerX, centerY, baseScale);
+
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(r3.x, r3.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (optLabels.checked) {
+          const rLabel = projectPoint(ox + sLen * 0.75, oy + sLen * 0.75, zFront, centerX, centerY, baseScale);
+          drawLabelPill('90°', rLabel.x + 14, rLabel.y - 10, '#ffffff', '#0f172a', '#94a3b8');
+        }
+      }
+
+      // 7. Titik Sudut
+      Object.values(p).forEach((pt) => {
+        ctx.save();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 8. Label Ukuran (a, b, c, t, V, LP)
+      if (optLabels.checked) {
+        const midA = projectPoint(ox + m.a * 0.5, oy, zFront, centerX, centerY, baseScale);
+        drawLabelPill(`a = ${fmtSmart(m.a)} m`, midA.x, midA.y + 18, '#fff1f2', '#be123c', '#fda4af');
+
+        const midB = projectPoint(ox, oy + m.b * 0.5, zFront, centerX, centerY, baseScale);
+        drawLabelPill(`b = ${fmtSmart(m.b)} m`, midB.x - 36, midB.y, '#ecfdf5', '#047857', '#6ee7b7');
+
+        const midC = projectPoint(ox + m.a * 0.55, oy + m.b * 0.55, zFront, centerX, centerY, baseScale);
+        drawLabelPill(`c = ${fmtSmart(m.c)} m`, midC.x + 26, midC.y - 10, '#fff7ed', '#c2410c', '#fdba74');
+
+        const midT = projectPoint(ox + m.a, oy, (zFront + zBack) * 0.5, centerX, centerY, baseScale);
+        drawLabelPill(`t = ${fmtSmart(m.tBaru)} m`, midT.x + 34, midT.y + 14, '#eef2ff', '#3730a3', '#a5b4fc');
+
+        const midVol = projectPoint(ox + m.a * 0.5, oy + m.b * 0.65, (zFront + zBack) * 0.5, centerX, centerY, baseScale);
+        drawLabelPill(
+          `V = ${fmtSmart(m.v2)} m³ • LP = ${fmtSmart(m.lp2)} m²`,
+          midVol.x + 12,
+          midVol.y - 16,
+          '#ecfdf5',
+          '#047857',
+          '#6ee7b7'
+        );
+      }
+    }
+
+    /**
+     * Menghentikan animasi pengali tinggi 1× <-> 2× jika sedang berjalan.
+     */
+    function stopAnimation() {
+      isAnimating = false;
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      labelAnimasi.textContent = 'Animasi 1× ↔ 2×';
+      iconAnimasi.innerHTML = '<path d="M8 5v14l11-7z" />';
+    }
+
+    /**
+     * Menjalankan atau menjeda animasi osilasi pengali tinggi k antara 1× dan 2×.
+     */
+    function toggleAnimation() {
+      if (isAnimating) {
+        stopAnimation();
+        return;
+      }
+
+      isAnimating = true;
+      labelAnimasi.textContent = 'Jeda Animasi';
+      iconAnimasi.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z" />';
+
+      const startTime = performance.now();
+      const cycleMs = 2400;
+
+      function step(now) {
+        if (!isAnimating) return;
+        const elapsed = (now - startTime) % cycleMs;
+        const phase = elapsed / cycleMs;
+        // Gelombang halus 1.0 -> 2.0 -> 1.0
+        const wave = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+        const kVal = 1.0 + wave * 1.0;
+        const snapped = Math.round(kVal * 10) / 10;
+
+        sliderK.value = String(Math.min(4, Math.max(1, snapped)));
+        updateAll();
+
+        animFrameId = requestAnimationFrame(step);
+      }
+
+      animFrameId = requestAnimationFrame(step);
+    }
+
+    // Listener perubahan slider
+    [sliderA, sliderB, sliderT0].forEach((el) => {
+      el.addEventListener('input', updateAll);
+    });
+
+    sliderK.addEventListener('input', () => {
+      stopAnimation();
+      updateAll();
+    });
+
+    // Listener checkbox opsi tampilan 3D
+    [optGrid, optLabels, optRightAngle, optInitialPrism, optBaseCaps].forEach((chk) => {
+      chk.addEventListener('change', draw3DScene);
+    });
+
+    // Tombol preset nilai pada slider
+    document.getElementById('preset-a-6').addEventListener('click', () => {
+      sliderA.value = '6';
+      updateAll();
+    });
+
+    document.getElementById('preset-b-8').addEventListener('click', () => {
+      sliderB.value = '8';
+      updateAll();
+    });
+
+    document.getElementById('preset-t0-5').addEventListener('click', () => {
+      sliderT0.value = '5';
+      updateAll();
+    });
+
+    document.getElementById('preset-k-1').addEventListener('click', () => {
+      stopAnimation();
+      sliderK.value = '1';
+      updateAll();
+    });
+
+    document.getElementById('preset-k-2').addEventListener('click', () => {
+      stopAnimation();
+      sliderK.value = '2';
+      updateAll();
+    });
+
+    document.getElementById('preset-k-4').addEventListener('click', () => {
+      stopAnimation();
+      sliderK.value = '4';
+      updateAll();
+    });
+
+    // Tombol aksi cepat header
+    btnKameraAwal.addEventListener('click', () => {
+      camYaw = DEFAULT_CAM.yaw;
+      camPitch = DEFAULT_CAM.pitch;
+      camZoom = DEFAULT_CAM.zoom;
+      draw3DScene();
+    });
+
+    btnSet2xTinggi.addEventListener('click', () => {
+      stopAnimation();
+      sliderK.value = '2';
+      updateAll();
+    });
+
+    btnAnimasi1x2x.addEventListener('click', toggleAnimation);
+
+    // Preset sudut pandang kanvas 3D
+    viewFrontBtn.addEventListener('click', () => {
+      camYaw = 0;
+      camPitch = 0.14;
+      draw3DScene();
+    });
+
+    viewSideBtn.addEventListener('click', () => {
+      camYaw = Math.PI / 2;
+      camPitch = 0.18;
+      draw3DScene();
+    });
+
+    viewTopBtn.addEventListener('click', () => {
+      camYaw = 0.01;
+      camPitch = Math.PI / 2 - 0.08;
+      draw3DScene();
+    });
+
+    // Interaksi drag & zoom mouse/sentuh
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      camYaw += dx * 0.008;
+      camPitch = Math.max(-0.35, Math.min(Math.PI / 2 - 0.04, camPitch + dy * 0.008));
+      draw3DScene();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        camZoom = Math.max(0.45, Math.min(2.6, camZoom * factor));
+        draw3DScene();
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          lastPinchDist = null;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+        }
+      },
+      { passive: true }
+    );
+
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+
+          camYaw += dx * 0.009;
+          camPitch = Math.max(-0.35, Math.min(Math.PI / 2 - 0.04, camPitch + dy * 0.009));
+          draw3DScene();
+        } else if (e.touches.length === 2 && lastPinchDist !== null) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (lastPinchDist > 0) {
+            camZoom = Math.max(0.45, Math.min(2.6, camZoom * (dist / lastPinchDist)));
+            draw3DScene();
+          }
+          lastPinchDist = dist;
+        }
+      },
+      { passive: true }
+    );
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+      lastPinchDist = null;
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateAll();
+    });
+  </script>
+</body>
+</html>
